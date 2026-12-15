@@ -16,25 +16,11 @@
 
 ---
 
-## 一、系統架構
+## 一、系統架構與任務生命週期
 
-```text
-使用者需求
-   │
-   ▼
-[1. 決策與審查層] Antigravity（雲端總管／總工程師）
-   │  • 拆解任務、建立 SPEC、非同步派工
-   │  • 實地讀檔與審查結果，不合格則退回修正
-   ▼
-[2. 任務橋接層] agent_collab（Python 3.10+ 標準庫，零外部依賴）
-   │  • 背景啟動 claude.exe -p，立即回傳 task_id（避免同步逾時）
-   │  • --verify-cmd 本機驗收閘門 + 零 token Watchdog + Web 即時儀表板
-   ▼
-[3. 本地執行層] Claude Code CLI（claude.exe -p）
-   │  • 在指定本機專案目錄讀檔、建檔、改檔、執行測試
-   ▼
-[4. 模型路由與推理層] CC Switch（127.0.0.1:15721）──► 內網 Strata（例如 Qwen 3.8 Flash Next）
-```
+![AI Agent Collab Architecture](assets/architecture.svg)
+
+![7-Stage State Machine & Local Gate](assets/workflow_states.svg)
 
 ---
 

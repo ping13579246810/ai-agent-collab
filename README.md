@@ -1,13 +1,15 @@
 # AI Agent Collab (`ai-agent-collab`)
 
-> **繁體中文**（英文切換版 `README.en.md` 將於中文版定稿後補上）
+> **繁體中文** | [English](README.en.md)
 
-一個輕量化、零第三方套件依賴的本機 **雙 AI Agent 協作橋接器**：
-由雲端總管（**Antigravity** 或其他主控 AI）負責需求拆解、規格制定、非同步派工與最終審查；由本機執行端（**Claude Code CLI** 透過 **CC Switch** 串接 **Strata** 等本地推理服務，例如 `Qwen 3.8 Flash Next`）負責讀寫檔案、執行終端機指令、建置與測試除錯。
+一個**通用、品牌中立、零第三方套件依賴**的輕量化 AI Agent 協作橋接器：
+任何主控端（**Antigravity、Cursor、Windsurf、自動化腳本或人類開發者**）皆可透過標準 CLI 進行任務拆解、非同步派工與審查；並將具體的讀寫檔案、執行終端機指令、建置與測試除錯交給本機執行端（**Claude Code CLI**）。
+
+> **實戰示範案例（Reference Case）**：以 **Antigravity** 擔任雲端總管，透過本專案調度本機 **Claude Code CLI**（搭配選用的外部路由工具 **CC Switch** 串接本機 **Strata** 推理機，例如 `Qwen 3.8 Flash Next`）。
 
 > **核心特色**：
-> - **零外部依賴**：純 Python 3.10+ 標準函式庫實作，不需安裝任何第三方套件。
-> - **檔案全在本機**：內網推理機（如 Strata）只做純推理，所有檔案與測試都在本機工作目錄執行。
+> - **品牌中立、不綁主控端**：純 CLI 介面驅動，不依賴任何特定 IDE 或雲端平台的專有 API。
+> - **零外部套件依賴**：純 Python 3.10+ 標準函式庫實作，不需安裝任何第三方 Python 套件。
 > - **7 段狀態機 + 斷點續跑**：`queued → running → awaiting_review → revision_requested → completed / failed / cancelled`，保存 `session_id` 支援 `--resume` 原脈絡退回修正（含 `failed → revision_requested` 續跑）。
 > - **前置確定性驗收閘門（`--verify-cmd`）**：執行端結束後於本機自動跑測試或產出檢查，失敗直接攔在 `awaiting_review` 門外並標記 `failed`。
 > - **輕量化 CLI 與精準 MCP 掛載**：預設 `--lean`（`--strict-mcp-config --disable-slash-commands`）+ `--effort low` 大幅縮減 ~20k tokens 系統提示，並可用 `--mcp-servers` 只掛載該任務需要的 MCP。
@@ -29,9 +31,13 @@
 ```text
 ai-agent-collab/
 ├── pyproject.toml           # 套件定義（純標準庫，無外部相依套件）
-├── README.md                # 本說明文件
+├── README.md                # 繁體中文說明文件
+├── README.en.md             # English documentation
 ├── LICENSE                  # MIT 授權條款
 ├── .gitignore               # 排除 data/ 本機任務狀態、日誌與 __pycache__/
+├── assets/
+│   ├── architecture.svg     # 系統架構向量圖
+│   └── workflow_states.svg  # 7 段狀態機與 --verify-cmd 流程圖
 ├── agent_collab/
 │   ├── __init__.py          # 套件進入點
 │   ├── __main__.py          # 支援 python -m agent_collab 執行
@@ -51,19 +57,23 @@ ai-agent-collab/
 
 ---
 
-## 三、前置需求與工具關聯說明（含 `uv` 說明）
+## 三、核心必需 vs. 外部選用工具說明
 
+> **請特別區分**：本專案本身極度精簡，只有前兩項是必需的；其餘工具皆屬**外部第三方選用工具**（不屬於本專案），依你的需求再安裝即可。
+
+### 核心必需（Core Requirements）
 1. **Python 3.10+**（建議 3.12+，Windows 環境建議同時具備 `python.exe` 與 `pythonw.exe` 以便無黑視窗背景執行）。
-2. **Claude Code CLI**：確認本機已安裝 `claude.exe`（若不在 `PATH` 中，可設定環境變數 `CLAUDE_EXE` 指向執行檔路徑）。
-3. **CC Switch（或相容 Anthropic API 路由）**：
-   - 在 CC Switch `Claude` 分頁新增本地推理供應商（例如 `Strata`，API 格式選 `Anthropic`，填入推理位址如 `http://192.168.1.10:47832/v1` 與模型名稱如 `Qwen 3.8 Flash Next`），並開啟本地代理 `127.0.0.1:15721`。
-   - **Windows 排錯**：若 CC Switch 系統匣點擊無反應、日誌出現 `failed to create webview (HRESULT 0x80070002)`，請重裝 Microsoft Edge WebView2 Runtime 後重啟 CC Switch。
-4. **Git for Windows**（選用，僅在使用 `--worktree` 分支隔離時需要）。
-5. **關於 `uv` / `uvx` 與本套件的關係（重要）**：
-   - **本套件本身不需要 `uv`**：`agent_collab` 完全使用 Python 標準庫，直接執行 `python -m agent_collab ...` 即可，沒有任何第三方相依套件。
-   - **何時會用到 `uv`？**
-     1. **外掛 MCP 伺服器**：若你的任務需要掛載透過 `uvx` 啟動的外部 MCP（例如 `uvx mcp-for-blender`），此時是該 MCP 需要 `uv`，而非 `agent_collab`。
-     2. **選用虛擬環境管理**：若同學習慣用 `uv`，也可以用 `uv run python -m agent_collab ...` 或 `uv pip install -e .` 安裝為全域指令 `agent-collab`。
+2. **Claude Code CLI**（`claude.exe`）：作為本機執行端。若不在 `PATH` 中，設定環境變數 `CLAUDE_EXE` 指向執行檔路徑即可。
+
+### 外部選用工具（Optional External Tools）
+1. **CC Switch（非必需，選用 API 路由切換器）**：
+   - **它是什麼？** 一款獨立的跨平台開源桌面工具，用來圖形化管理與一鍵切換 Claude Code / Codex 等 CLI 工具的 API 供應商與端點（官方倉庫：[farion1231/cc-switch](https://github.com/farion1231/cc-switch) ｜ 官網：[ccswitch.io](https://ccswitch.io)）。
+   - **一定要裝嗎？不一定。** 若你直接使用官方 Claude 帳號，或手動在 `~/.claude/settings.json` 設定 `ANTHROPIC_BASE_URL`，不裝 CC Switch 也能正常使用本專案；只有在你想一鍵切換本地推理機（如 Strata / Ollama）與雲端 API 時才建議搭配使用。
+   - **Windows 排錯**：若 CC Switch 系統匣點擊無反應或出現 `failed to create webview (HRESULT 0x80070002)`，請重裝 Microsoft Edge WebView2 Runtime 後重啟。
+2. **`uv` / `uvx`（非必需）**：
+   - **本專案不需要 `uv`！** `ai-agent-collab` 完全使用 Python 標準庫，沒有任何第三方套件依賴，直接跑 `python -m agent_collab ...` 即可。
+   - 只有在你想掛載透過 `uvx` 啟動的外部 MCP 伺服器（例如 `uvx mcp-for-blender`），或習慣用 `uv` 管理虛擬環境時，才需要安裝 `uv`。
+3. **Git for Windows（非必需）**：僅在使用 `--worktree` 分支隔離功能時需要。
 
 ---
 
@@ -114,11 +124,11 @@ python -m agent_collab ui
 
 ## 五、給 AI 助手的自動部署與驗收指南（AI-Friendly Deployment）
 
-如果你將本倉庫貼給你的 AI 助手（例如 Antigravity、Claude Code、Cursor）協助部署，請讓 AI 依序檢查以下 4 個步驟：
+如果你將本倉庫貼給任何 AI 助手（例如 Antigravity、Cursor、Windsurf、Claude Code）協助部署，請讓 AI 依序檢查以下 4 個步驟：
 
 1. **環境與測試檢查**：執行 `python --version`（需 >= 3.10）與 `python -m unittest discover -s tests -v`（確認 8/8 通過）。
 2. **確認執行端路徑**：檢查 `where claude`（Windows）或 `which claude`（macOS/Linux）；若不在 `PATH` 中，設定環境變數 `CLAUDE_EXE` 指向 `claude.exe`。
-3. **確認本地模型路由**：確認本地端（如 CC Switch `127.0.0.1:15721` 或 `~/.claude/settings.json`）已指向可用的 LLM 端點。
+3. **確認模型端點**：確認 Claude Code CLI 已完成認證，或透過 CC Switch／`~/.claude/settings.json` 指向可用的推理端點（本專案本身不需額外設定模型）。
 4. **最小閉環實測（Gate 1）**：在獨立空目錄建立簡單 `calc.py`，用 `python -m agent_collab submit --workspace <dir> --effort low --verify-cmd "python -m unittest" --prompt "Keep reasoning very brief. Fix calc.py and add unittest."` 派工並以 `wait <task_id>` 確認能正常產出並通過驗收。
 
 ---

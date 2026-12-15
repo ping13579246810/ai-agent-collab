@@ -25,6 +25,20 @@ Any lead orchestrator (**Antigravity, Cursor, Windsurf, automation scripts, or h
 
 ---
 
+## Why Not Just Call `claude -p` Directly?
+
+Without a bridge, letting a cloud orchestrator invoke a local CLI directly quickly runs into **5 real-world bottlenecks**:
+
+| Bottleneck | Calling `claude -p` Directly | Using `ai-agent-collab` |
+| :--- | :--- | :--- |
+| **1. Timeouts & Cloud Token Burn** | Long tasks time out; polling repeatedly wakes the cloud model and re-bills the full context | **Async dispatch + zero-token local `wait` Watchdog** |
+| **2. No Context-Preserving Revisions** | Every retry starts from scratch like an amnesiac new hire | Saves `session_id` for **`revise --resume`** (even after `failed`) |
+| **3. Local Models Stall or Loop** | Infinite `<think>` loops or repeated `api_retry` calls burn time undetected | **State-aware dual timeouts** + **thinking/retry circuit breakers** |
+| **4. Missing Automated QC** | Local models claim "done" while tests fail, forcing the cloud LLM to debug | **`--verify-cmd` local gate** blocks broken output before cloud review |
+| **5. Bloated Global MCP Prompts** | Every cold start injects ~20k tokens of unused MCP/skill schemas | **`--lean` + `--effort low`** by default, plus **`--mcp-servers`** filtering |
+
+---
+
 ## 1. Architecture & Task Lifecycle
 
 ![AI Agent Collab Architecture](assets/architecture.svg)

@@ -2,10 +2,17 @@
 
 > [繁體中文](README.md) | **English**
 
+### Author's Note (Why This Exists)
+
+After hands-on testing and debugging, I built this lightweight **AI Agent collaboration bridge**. By pairing subagents with a local Python reporting/watchdog mechanism, it prevents the cloud lead model in your main conversation from repeatedly waking up to poll for worker updates or idle failures—saving massive context-stacking token costs. It is battle-tested and ready for real daily tasks.
+
+- **Core Idea**: Brand-neutral by design (in our reference setup, cloud **Antigravity** acts as the lead architect & reviewer), dispatching heavy lifting to local **Agent** workers (e.g., **Claude Code CLI** routed to a local LLM) to dramatically cut cloud token usage.
+- **Local "Unlimited Tokens" Stack (Reference Setup)**: Route Claude Code CLI via **[CC Switch](https://github.com/farion1231/cc-switch)** ([ccswitch.io](https://ccswitch.io)) + **[Strata](https://github.com/Niko1221/Strata)** to local models like `Qwen 3.8 Flash Next 120B` or `Qwen 4: 35B A3B`, running on home electricity with zero cloud API fees!
+
+---
+
 A **brand-neutral, zero-dependency, lightweight AI Agent collaboration bridge**:
 Any lead orchestrator (**Antigravity, Cursor, Windsurf, automation scripts, or human developers**) can break down tasks, dispatch asynchronously, and review results via a clean CLI, while delegating local file I/O, terminal execution, builds, and tests to a local executor (**Claude Code CLI**).
-
-> **Reference Case**: Using **Antigravity** as the lead orchestrator to dispatch tasks to local **Claude Code CLI** (optionally routed via **CC Switch** to a local inference server like **Strata**, e.g., `Qwen 3.8 Flash Next`).
 
 > **Key Features**:
 > - **Brand-Neutral Orchestration**: Pure CLI interface with zero proprietary IDE or cloud API lock-in.

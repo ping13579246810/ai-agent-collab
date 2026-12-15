@@ -2,10 +2,17 @@
 
 > **繁體中文** | [English](README.en.md)
 
+### 作者實戰簡介（緣起與核心痛點）
+
+我經過測試及除錯，完成一個輕量版的 **AI Agent 協同工作橋接器**。它透過子代理及 Python 本機回報機制，避免主對話框的雲端大模型因為等待員工回報或停工而需反覆喚醒，造成上下文快速堆疊消耗 Tokens，目前經過實戰已經可以穩定派工幹活！
+
+- **設計概要**：不綁定特定主控端品牌（本專案實戰示範以雲端 **Antigravity** 當總管定架構與審核結果），配合這個橋接器讓總管可以呼叫底下的 **Agent** 模型當員工幹苦力（例如：用 **Claude Code CLI** 轉接本地模型），大幅節省雲端大模型 Token 額度。
+- **本地無限 Tokens 組合（實戰範例）**：Claude CLI 大腦可選搭 **[CC Switch](https://github.com/farion1231/cc-switch)**（官網：[ccswitch.io](https://ccswitch.io)）＋ **[Strata](https://github.com/Niko1221/Strata)** 開源專案，轉接 `Qwen 3.8 Flash Next 120B` / `Qwen 4: 35B A3B` 等本地模型來使用，吃家用電力就能產生無限 Tokens 工作！
+
+---
+
 一個**通用、品牌中立、零第三方套件依賴**的輕量化 AI Agent 協作橋接器：
 任何主控端（**Antigravity、Cursor、Windsurf、自動化腳本或人類開發者**）皆可透過標準 CLI 進行任務拆解、非同步派工與審查；並將具體的讀寫檔案、執行終端機指令、建置與測試除錯交給本機執行端（**Claude Code CLI**）。
-
-> **實戰示範案例（Reference Case）**：以 **Antigravity** 擔任雲端總管，透過本專案調度本機 **Claude Code CLI**（搭配選用的外部路由工具 **CC Switch** 串接本機 **Strata** 推理機，例如 `Qwen 3.8 Flash Next`）。
 
 > **核心特色**：
 > - **品牌中立、不綁主控端**：純 CLI 介面驅動，不依賴任何特定 IDE 或雲端平台的專有 API。

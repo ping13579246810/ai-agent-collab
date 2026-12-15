@@ -75,6 +75,33 @@ ai-agent-collab/
    - 只有在你想掛載透過 `uvx` 啟動的外部 MCP 伺服器（例如 `uvx mcp-for-blender`），或習慣用 `uv` 管理虛擬環境時，才需要安裝 `uv`。
 3. **Git for Windows（非必需）**：僅在使用 `--worktree` 分支隔離功能時需要。
 
+### 補充：Antigravity 主控端開啟「外掛」與 MCP 伺服器設定指引（示範案例）
+
+若你使用 **Antigravity** 作為主控端，且希望讓 Antigravity 也能直接掛載外部 MCP（例如查詢本地推理機狀態、或連接 BlenderMCP），請依以下步驟開啟設定（**不含任何個人機敏參數，請自行替換佔位值**）：
+
+1. **開啟軟體工程模式與外掛面板**：
+   - 在 Antigravity 左側點開 **「設定」→「一般」→ 切換為「軟體工程」**，左側選單才會顯示 **「外掛」** 圖示。
+2. **重啟／管理已安裝的 MCP 伺服器**：
+   - 點選左側 **「外掛」** → 上方切換至 **「擴充與自訂」** → 右側切到 **「已安裝」**，即可查看各 MCP 伺服器狀態；每次修改設定檔後，請在此處點選該 MCP 伺服器的 **「重新啟動」** 才會載入新參數。
+3. **Antigravity MCP 設定檔位置與去敏範例**：
+   - Windows 路徑：`%USERPROFILE%\.gemini\antigravity\mcp_config.json`（macOS / Linux：`~/.gemini/antigravity/mcp_config.json`）
+   - 標準 `mcpServers` 參數格式範例（以標準 `stdio` / `uvx` 啟動與本機推理橋接為例）：
+     ```json
+     {
+       "mcpServers": {
+         "your-local-mcp": {
+           "command": "uvx",
+           "args": ["your-mcp-package"],
+           "env": {
+             "API_BASE_URL": "http://127.0.0.1:8080/v1",
+             "API_KEY": "YOUR_API_KEY_HERE"
+           }
+         }
+       }
+     }
+     ```
+   - > **注意**：單純使用 `agent_collab` CLI 派工給 `Claude Code CLI` 並不強制要求 Antigravity 安裝上述 MCP；此設定僅在主控端需要直接操作特定工具時使用。
+
 ---
 
 ## 四、快速開始與常用指令

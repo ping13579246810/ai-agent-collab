@@ -75,6 +75,33 @@ ai-agent-collab/
    - You only need `uv` if you attach external MCP servers launched via `uvx` (such as `uvx mcp-for-blender`) or prefer managing virtual environments with `uv`.
 3. **Git for Windows (Optional)**: Only required when using `--worktree` branch isolation.
 
+### Tip: Enabling Plugins & Configuring MCP in Antigravity (Reference Setup)
+
+If you use **Antigravity** as your lead orchestrator and want it to connect directly to external MCP servers (e.g., to inspect a local inference server or control Blender), follow these steps (**all values below are sanitized placeholders**):
+
+1. **Enable Software Engineering Mode**:
+   - In Antigravity's left sidebar, open **Settings → General → select "Software Engineering"** so the **Plugins** icon becomes visible in the sidebar.
+2. **Restart / Manage Installed MCP Servers**:
+   - Open **Plugins** → top tab **Extensions & Customizations** → right filter **Installed**. After editing your MCP config, click **Restart** on the target MCP server so changes take effect.
+3. **Antigravity MCP Config Path & Sanitized Example**:
+   - Windows path: `%USERPROFILE%\.gemini\antigravity\mcp_config.json` (macOS / Linux: `~/.gemini/antigravity/mcp_config.json`)
+   - Example `mcpServers` configuration:
+     ```json
+     {
+       "mcpServers": {
+         "your-local-mcp": {
+           "command": "uvx",
+           "args": ["your-mcp-package"],
+           "env": {
+             "API_BASE_URL": "http://127.0.0.1:8080/v1",
+             "API_KEY": "YOUR_API_KEY_HERE"
+           }
+         }
+       }
+     }
+     ```
+   - > **Note**: Running `agent_collab` CLI tasks via `Claude Code CLI` does **not** require Antigravity to install extra MCPs; this setup is only needed when the orchestrator itself needs direct MCP access.
+
 ---
 
 ## 4. Quick Start & Common Commands

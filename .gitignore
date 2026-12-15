@@ -1,0 +1,11 @@
+# Local runtime task state, JSONL logs, and workspace locks
+data/
+
+# Local handover note with machine-specific paths
+HANDOVER_PROGRESS.md
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
